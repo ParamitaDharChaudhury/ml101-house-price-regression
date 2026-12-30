@@ -1,0 +1,3 @@
+• Prediction (predict): Multiplies each house feature (size, bedrooms, age) by an importance score (weight) and adds a starting base price (bias).
+• Learning (cost_fn + gradient_descent): Checks how far off the guesses are from real house prices (cost), figures out which direction reduces the error (gradient), and nudges the weights step-by-step until the error shrinks.
+• Z-Score Scaling (zscore): Because house age goes up to 40 while size is around 2, raw numbers confuse the learning loop. Scaling converts every column to the same fair ruler (centered at 0) so the model learns smoothly.
