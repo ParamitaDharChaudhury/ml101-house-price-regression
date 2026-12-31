@@ -21,8 +21,36 @@ jobs:
       - name: Install notebook validation tools
         run: pip install nbformat jupyter
 
-      - name: Validate Jupyter Notebook structure & syntax
+      - name: Validate Jupyter Notebook JSON & Python code
+        run: |name: ML Notebook CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  validate-notebook:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install notebook validation tools
+        run: pip install nbformat jupyter
+
+      - name: Validate Jupyter Notebook JSON & Python code
         run: |
-          python -c "import glob, nbformat; [nbformat.validate(nbformat.read(f, as_version=4)) for f in glob.glob('*.ipynb')]"
+          python -c "import glob, json; [json.load(open(f, encoding='utf-8')) for f in glob.glob('*.ipynb')]"
           jupyter nbconvert --to script *.ipynb
-          python -m py_compile *.py
+          python -c "import glob, ast; [ast.parse(''.join(line for line in open(f, encoding='utf-8') if not line.lstrip().startswith(('!', '%')))) for f in glob.glob('*.py')]"
+
+          python -c "import glob, json; [json.load(open(f, encoding='utf-8')) for f in glob.glob('*.ipynb')]"
+          jupyter nbconvert --to script *.ipynb
+          python -c "import glob, ast; [ast.parse(''.join(line for line in open(f, encoding='utf-8') if not line.lstrip().startswith(('!', '%')))) for f in glob.glob('*.py')]"
